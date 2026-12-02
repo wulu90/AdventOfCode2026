@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 4.0.0)
+project(aoc2026 VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_executable(day01 01.cpp)
