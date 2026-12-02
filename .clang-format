@@ -1,5 +1,6 @@
 BasedOnStyle: LLVM
-#AlignConsecutiveAssignments: true
+AlignConsecutiveAssignments:
+  Enabled: true
 # AlignConsecutiveBitFields: true
 AlignTrailingComments: true
 AllowShortBlocksOnASingleLine: Empty
