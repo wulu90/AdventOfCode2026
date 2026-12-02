@@ -1,6 +1,6 @@
 import std;
 
-void part1() {
+void part1_2() {
     std::ifstream input{"input/01"};
 
     std::map<int, int> id_count;
@@ -19,9 +19,10 @@ void part1() {
     // std::println("{}", id_count_vec);
 
     std::println("{}", id_count_vec.rbegin()->first * (id_count_vec.rbegin() + 1)->first * (id_count_vec.rbegin() + 2)->first);
+    std::println("{}", id_count_vec.begin()->first * (id_count_vec.begin() + 1)->first * (id_count_vec.begin() + 2)->first);
 }
 
 int main() {
-    part1();
+    part1_2();
     return 0;
 }
