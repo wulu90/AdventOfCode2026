@@ -22,26 +22,52 @@ size_t squares_at_top_left(const pair<size_t, size_t>& top_left, const vector<st
     return res;
 }
 
-void part1() {
+bool is_rotated_square(const pair<size_t, size_t>& left, const pair<size_t, size_t>& right, const vector<string>& treemap) {
+    size_t row = treemap.size();
+    size_t col = treemap.begin()->size();
+
+    auto dr = right.first - left.first;
+    auto dc = right.second - left.second;
+
+    return left.first + dc < row && left.second - dr < col && treemap[left.first + dc][left.second - dr] == '#' && right.first + dc < row &&
+           right.second - dr < col && treemap[right.first + dc][right.second - dr] == '#';
+}
+
+size_t squares_rotated_at_left(const pair<size_t, size_t>& left, const vector<string>& treemap) {
+    size_t res = 0;
+    for (size_t i = left.first; i < treemap.size(); ++i) {
+        for (size_t j = left.second + 1; j < treemap.front().size(); ++j) {
+            if (treemap[i][j] == '#' && is_rotated_square(left, {i, j}, treemap)) {
+                ++res;
+            }
+        }
+    }
+    return res;
+}
+
+void part1_2() {
     ifstream input{"input/03"};
     vector<string> treemap;
     for (string line; getline(input, line);) {
         treemap.push_back(line);
     }
 
-    size_t square_num = 0;
+    size_t square_num         = 0;
+    size_t square_rotated_num = 0;
     for (size_t i = 0; i < treemap.size(); ++i) {
         for (size_t j = 0; j < treemap.begin()->size(); ++j) {
             if (treemap[i][j] == '#') {
                 square_num += squares_at_top_left({i, j}, treemap);
+                square_rotated_num += squares_rotated_at_left({i, j}, treemap);
             }
         }
     }
 
     println("{}", square_num);
+    println("{}", square_rotated_num);
 }
 
 int main() {
-    part1();
+    part1_2();
     return 0;
 }
