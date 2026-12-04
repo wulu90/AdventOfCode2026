@@ -53,8 +53,20 @@ void part1() {
     println("{}", sum);
 }
 
+void part2() {
+    ifstream input{"input/04"};
+
+    string longbarcode;
+    for (string line; getline(input, line);) {
+        longbarcode.append(line);
+    }
+
+    println("{}", shortest_instructions_length(longbarcode));
+}
+
 int main() {
     // test_p1();
     part1();
+    part2();
     return 0;
 }
