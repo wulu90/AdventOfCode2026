@@ -4,88 +4,61 @@ using namespace std;
 void part1() {
     //[1->9] [5] [/3] [0->1] [oct] [9] [*7] [bksp] [*9]
 
-    auto rep19 = [](pair<string, int> value) -> pair<string, int> {
-        auto [str, num] = value;
+    auto rep19 = [](int num) -> int {
         if (num == 0) {
-            return {"9", 9};
+            return 9;
         } else {
+            auto str = to_string(num);
             for (auto& c : str) {
                 if (c == '1') {
                     c = '9';
                 }
             }
-            return {str, stoi(str)};
+            return stoi(str);
         }
     };
 
-    auto rep01 = [](pair<string, int> value) -> pair<string, int> {
-        auto [str, num] = value;
+    auto rep01 = [](int num) -> int {
         if (num == 0) {
-            return {"1", 1};
+            return 1;
         } else {
+            auto str = to_string(num);
             for (auto& c : str) {
                 if (c == '0') {
                     c = '1';
                 }
             }
-            return {str, stoi(str)};
+            return stoi(str);
         }
     };
 
-    auto app5 = [](pair<string, int> value) -> pair<string, int> {
-        auto [str, num] = value;
+    auto app5 = [](int num) -> int {
         if (num == 0) {
-            return {"5", 5};
+            return 5;
         } else {
-            return {str + "5", num * 10 + 5};
+            return num * 10 + 5;
         }
     };
-
-    auto app9 = [](pair<string, int> value) -> pair<string, int> {
-        auto [str, num] = value;
+    auto app9 = [](int num) -> int {
         if (num == 0) {
-            return {"9", 9};
+            return 9;
         } else {
-            return {str + "9", num * 10 + 9};
+            return num * 10 + 9;
         }
     };
 
-    auto div3 = [](pair<string, int> value) -> pair<string, int> {
-        auto [str, num] = value;
-        auto newnum     = num / 3;
-        return {to_string(newnum), newnum};
-    };
-
-    auto mul7 = [](pair<string, int> value) -> pair<string, int> {
-        auto [str, num] = value;
-        auto newnum     = num * 7;
-        return {to_string(newnum), newnum};
-    };
-
-    auto mul9 = [](pair<string, int> value) -> pair<string, int> {
-        auto [str, num] = value;
-        auto newnum     = num * 9;
-        return {to_string(newnum), newnum};
-    };
-
-    auto octn = [](pair<string, int> value) -> pair<string, int> {
-        auto [str, num] = value;
+    auto div3 = [](int num) -> int { return num / 3; };
+    auto mul7 = [](int num) -> int { return num * 7; };
+    auto mul9 = [](int num) -> int { return num * 9; };
+    auto octn = [](int num) -> int {
         stringstream ss;
         ss << std::oct << num;
-        return {ss.str(), stoi(ss.str())};
+        return stoi(ss.str());
     };
 
-    auto bksp = [](pair<string, int> value) -> pair<string, int> {
-        auto [str, num] = value;
-        if (str.length() == 1) {
-            return {"0", 0};
-        } else {
-            str.pop_back();
-            return {str, num / 10};
-        }
-    };
+    auto bksp = [](int num) -> int { return num < 10 ? 0 : num / 10; };
 
-    vector<function<pair<string, int>(pair<string, int>)>> ops{rep19, app5, div3, rep01, octn, app9, mul7, bksp, mul9};
+    vector<function<int(int)>> ops{rep19, app5, div3, rep01, octn, app9, mul7, bksp, mul9};
 
     set<int> num_reach{0};
 
@@ -93,8 +66,7 @@ void part1() {
         set<int> tmpset;
         for (auto n : num_reach) {
             for (auto lam : ops) {
-                auto [newstr, newnum] = lam({to_string(n), n});
-                tmpset.insert(newnum);
+                tmpset.insert(lam(n));
             }
         }
         num_reach = tmpset;
