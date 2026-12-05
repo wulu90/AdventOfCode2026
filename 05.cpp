@@ -1,51 +1,25 @@
 import std;
 using namespace std;
 
+int num_replace(int num, char c1, char c2) {
+    auto str = to_string(num);
+    for (auto& c : str) {
+        if (c == c1) {
+            c = c2;
+        }
+    }
+    return stoi(str);
+}
+
 void part1() {
     //[1->9] [5] [/3] [0->1] [oct] [9] [*7] [bksp] [*9]
 
-    auto rep19 = [](int num) -> int {
-        if (num == 0) {
-            return 9;
-        } else {
-            auto str = to_string(num);
-            for (auto& c : str) {
-                if (c == '1') {
-                    c = '9';
-                }
-            }
-            return stoi(str);
-        }
-    };
+    auto rep19 = [](int num) -> int { return num == 0 ? 9 : num_replace(num, '1', '9'); };
 
-    auto rep01 = [](int num) -> int {
-        if (num == 0) {
-            return 1;
-        } else {
-            auto str = to_string(num);
-            for (auto& c : str) {
-                if (c == '0') {
-                    c = '1';
-                }
-            }
-            return stoi(str);
-        }
-    };
+    auto rep01 = [](int num) -> int { return num == 0 ? 1 : num_replace(num, '0', '1'); };
 
-    auto app5 = [](int num) -> int {
-        if (num == 0) {
-            return 5;
-        } else {
-            return num * 10 + 5;
-        }
-    };
-    auto app9 = [](int num) -> int {
-        if (num == 0) {
-            return 9;
-        } else {
-            return num * 10 + 9;
-        }
-    };
+    auto app5 = [](int num) -> int { return num == 0 ? 5 : num * 10 + 5; };
+    auto app9 = [](int num) -> int { return num == 0 ? 9 : num * 10 + 9; };
 
     auto div3 = [](int num) -> int { return num / 3; };
     auto mul7 = [](int num) -> int { return num * 7; };
@@ -82,40 +56,20 @@ void part1() {
 void part2() {
     //[1->9] [5] [/3] [0->1] [oct] [9] [*7] [bksp] [*9]
 
-    auto rep19 = [](int num) -> int {
-        if (num == 0) {
-            return 9;
-        } else {
-            auto str = to_string(num);
-            for (auto& c : str) {
-                if (c == '1') {
-                    c = '9';
-                }
-            }
-            return stoi(str);
-        }
-    };
+    auto rep19 = [](int num) -> int { return num == 0 ? 9 : num_replace(num, '1', '9'); };
 
-    auto rep01 = [](int num) -> int {
-        if (num == 0) {
-            return 1;
-        } else {
-            auto str = to_string(num);
-            for (auto& c : str) {
-                if (c == '0') {
-                    c = '1';
-                }
-            }
-            return stoi(str);
-        }
-    };
+    auto rep01 = [](int num) -> int { return num == 0 ? 1 : num_replace(num, '0', '1'); };
 
     auto app5 = [](int num) -> int {
+        /*
         if (num == 0) {
             return 5;
         } else {
             return num > 999 ? num : num * 10 + 5;
         }
+        */
+
+        return num == 0 ? 5 : num > 999 ? num : num * 10 + 5;
     };
     auto app9 = [](int num) -> int {
         if (num == 0) {
