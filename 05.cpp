@@ -15,7 +15,6 @@ void part1() {
     //[1->9] [5] [/3] [0->1] [oct] [9] [*7] [bksp] [*9]
 
     auto rep19 = [](int num) -> int { return num == 0 ? 9 : num_replace(num, '1', '9'); };
-
     auto rep01 = [](int num) -> int { return num == 0 ? 1 : num_replace(num, '0', '1'); };
 
     auto app5 = [](int num) -> int { return num == 0 ? 5 : num * 10 + 5; };
@@ -24,13 +23,14 @@ void part1() {
     auto div3 = [](int num) -> int { return num / 3; };
     auto mul7 = [](int num) -> int { return num * 7; };
     auto mul9 = [](int num) -> int { return num * 9; };
+
     auto octn = [](int num) -> int {
         stringstream ss;
         ss << std::oct << num;
         return stoi(ss.str());
     };
 
-    auto bksp = [](int num) -> int { return num < 10 ? 0 : num / 10; };
+    auto bksp = [](int num) -> int { return num / 10; };
 
     vector<function<int(int)>> ops{rep19, app5, div3, rep01, octn, app9, mul7, bksp, mul9};
 
@@ -57,38 +57,22 @@ void part2() {
     //[1->9] [5] [/3] [0->1] [oct] [9] [*7] [bksp] [*9]
 
     auto rep19 = [](int num) -> int { return num == 0 ? 9 : num_replace(num, '1', '9'); };
-
     auto rep01 = [](int num) -> int { return num == 0 ? 1 : num_replace(num, '0', '1'); };
 
-    auto app5 = [](int num) -> int {
-        /*
-        if (num == 0) {
-            return 5;
-        } else {
-            return num > 999 ? num : num * 10 + 5;
-        }
-        */
-
-        return num == 0 ? 5 : num > 999 ? num : num * 10 + 5;
-    };
-    auto app9 = [](int num) -> int {
-        if (num == 0) {
-            return 9;
-        } else {
-            return num > 999 ? num : num * 10 + 9;
-        }
-    };
+    auto app5 = [](int num) -> int { return num == 0 ? 5 : num > 999 ? num : num * 10 + 5; };
+    auto app9 = [](int num) -> int { return num == 0 ? 9 : num > 999 ? num : num * 10 + 9; };
 
     auto div3 = [](int num) -> int { return num / 3; };
     auto mul7 = [](int num) -> int { return num * 7 > 9999 ? num : num * 7; };
     auto mul9 = [](int num) -> int { return num * 9 > 9999 ? num : num * 9; };
+
     auto octn = [](int num) -> int {
         stringstream ss;
         ss << std::oct << num;
         return ss.str().length() > 4 ? num : stoi(ss.str());
     };
 
-    auto bksp = [](int num) -> int { return num < 10 ? 0 : num / 10; };
+    auto bksp = [](int num) -> int { return num / 10; };
 
     vector<function<int(int)>> ops{rep19, app5, div3, rep01, octn, app9, mul7, bksp, mul9};
 
