@@ -1,5 +1,19 @@
-import std;
+#include <algorithm>
+#include <charconv>
+#include <fstream>
+#include <iostream>
+#include <limits>
+#include <map>
+#include <print>
+#include <ranges>
+#include <string>
+#include <string_view>
+#include <vector>
+// not compatiable with import std;
+#include "z3++.h"
+
 using namespace std;
+using namespace std::ranges::views;
 
 struct instruction {
     string location;
@@ -90,7 +104,69 @@ void part1() {
     }
 }
 
+// use z3
+// 在 p1 的基础上扩展，根据点之间的关系，可以找到100组坐标相同的点，这些组中的点等价，
+// at 同样的坐标， from 同样的点同样的距离，between 同样的两个点，可能顺序不同，
+// 正算from 反算 from, between 中已知任意两点求第三个点，
+// 以上方法都只能得到460个点的坐标，还有一大半不能算出来，
+// z3 要用 real_const, int_const 会差 -9/-18，
+// z3 与 import std 不兼容。
+void part2() {
+    ifstream input{"input/07"};
+    vector<instruction> instruction_vec;
+    for (string line; getline(input, line);) {
+        instruction_vec.push_back(str_ins(line));
+    }
+
+    z3::context ctx;
+    z3::solver s(ctx);
+
+    unordered_map<string, z3::expr> vars;
+    for (const auto& ins : instruction_vec) {
+        // int_const calc the wrong answer
+        vars.emplace(ins.location + "_x", ctx.real_const((ins.location + "_x").c_str()));
+        vars.emplace(ins.location + "_y", ctx.real_const((ins.location + "_y").c_str()));
+        switch (ins.desc) {
+        case instruction::at:
+            break;
+        case instruction::from:
+            vars.emplace(ins.from_loc + "_x", ctx.real_const((ins.from_loc + "_x").c_str()));
+            vars.emplace(ins.from_loc + "_y", ctx.real_const((ins.from_loc + "_y").c_str()));
+            break;
+        case instruction::between:
+            vars.emplace(ins.between0 + "_x", ctx.real_const((ins.between0 + "_x").c_str()));
+            vars.emplace(ins.between0 + "_y", ctx.real_const((ins.between0 + "_y").c_str()));
+            vars.emplace(ins.between1 + "_x", ctx.real_const((ins.between1 + "_x").c_str()));
+            vars.emplace(ins.between1 + "_y", ctx.real_const((ins.between1 + "_y").c_str()));
+            break;
+        }
+    }
+
+    for (const auto& ins : instruction_vec) {
+        switch (ins.desc) {
+        case instruction::at:
+            s.add(vars.at(ins.location + "_x") == ins.x);
+            s.add(vars.at(ins.location + "_y") == ins.y);
+            break;
+        case instruction::from:
+            s.add(vars.at(ins.location + "_x") == vars.at(ins.from_loc + "_x") + ins.fromx);
+            s.add(vars.at(ins.location + "_y") == vars.at(ins.from_loc + "_y") + ins.fromy);
+            break;
+        case instruction::between:
+            s.add(vars.at(ins.location + "_x") == (vars.at(ins.between0 + "_x") + vars.at(ins.between1 + "_x")) / 2);
+            s.add(vars.at(ins.location + "_y") == (vars.at(ins.between0 + "_y") + vars.at(ins.between1 + "_y")) / 2);
+            break;
+        }
+    }
+
+    if (s.check() == z3::sat) {
+        z3::model m = s.get_model();
+        cout << m.eval(vars.at("X_x")).get_numeral_int() << "," << m.eval(vars.at("X_y")).get_numeral_int() << endl;
+    }
+}
+
 int main() {
     part1();
+    part2();
     return 0;
 }
