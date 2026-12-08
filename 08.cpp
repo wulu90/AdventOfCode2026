@@ -45,13 +45,37 @@ void part2() {
 
     auto total_len = total_step * (total_step + 1) / 2 + seed.length();
 
+    /*
     for (size_t j = length; j >= 1; --j) {
         inx_array[j - 1] = total_step - 1 + (total_len - inx_array[j - 1]);
+    }
+    total_step = 10000;
+    */
+
+    for (size_t i = total_step; i >= 1;) {
+        auto total_len = i * (i + 1) / 2 + seed.length();
+
+        for (size_t j = length; j >= 1; --j) {
+            inx_array[j - 1] = i - 1 + (total_len - inx_array[j - 1]);    // the i-1 is important string start with 0, step start with 1
+        }
+
+        auto need_len = *max_element(inx_array.begin(), inx_array.end());
+
+        if (need_len < 400)
+            break;
+
+        size_t need_step = 1;
+        while (seed.length() + need_step * (need_step + 1) / 2 < need_len) {
+            ++need_step;
+        }
+
+        i = need_step;
     }
 
     println("{}", inx_array);
 
-    total_step = 10000;
+
+    total_step = 30;
     string password;
     password.reserve(seed.length() + total_step * (total_step + 1) / 2);
     password.append(seed);
