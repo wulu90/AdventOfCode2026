@@ -122,22 +122,22 @@ void part2() {
     z3::solver s(ctx);
 
     unordered_map<string, z3::expr> vars;
-    for (const auto& ins : instruction_vec) {
+    auto create_z3_vars = [&vars, &ctx](const string& str) {
         // int_const calc the wrong answer
-        vars.emplace(ins.location + "_x", ctx.real_const((ins.location + "_x").c_str()));
-        vars.emplace(ins.location + "_y", ctx.real_const((ins.location + "_y").c_str()));
+        vars.emplace(str + "_x", ctx.real_const((str + "_x").c_str()));
+        vars.emplace(str + "_y", ctx.real_const((str + "_y").c_str()));
+    };
+    for (const auto& ins : instruction_vec) {
+        create_z3_vars(ins.location);
         switch (ins.desc) {
         case instruction::at:
             break;
         case instruction::from:
-            vars.emplace(ins.from_loc + "_x", ctx.real_const((ins.from_loc + "_x").c_str()));
-            vars.emplace(ins.from_loc + "_y", ctx.real_const((ins.from_loc + "_y").c_str()));
+            create_z3_vars(ins.from_loc);
             break;
         case instruction::between:
-            vars.emplace(ins.between0 + "_x", ctx.real_const((ins.between0 + "_x").c_str()));
-            vars.emplace(ins.between0 + "_y", ctx.real_const((ins.between0 + "_y").c_str()));
-            vars.emplace(ins.between1 + "_x", ctx.real_const((ins.between1 + "_x").c_str()));
-            vars.emplace(ins.between1 + "_y", ctx.real_const((ins.between1 + "_y").c_str()));
+            create_z3_vars(ins.between0);
+            create_z3_vars(ins.between1);
             break;
         }
     }
