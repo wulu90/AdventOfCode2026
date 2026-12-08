@@ -15,3 +15,5 @@ add_executable(day06 06.cpp)
 find_package(Z3 REQUIRED CONFIG)
 add_executable(day07 07.cpp)
 target_link_libraries(day07 PRIVATE z3::libz3)
+
+add_executable(day08 08.cpp)
