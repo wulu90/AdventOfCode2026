@@ -4,6 +4,8 @@ AlignConsecutiveAssignments:
 # AlignConsecutiveBitFields: true
 AlignTrailingComments: true
 AllowShortBlocksOnASingleLine: Empty
+#AllowShortCaseExpressionOnASingleLine: true
+AllowShortCaseLabelsOnASingleLine: true
 AllowShortFunctionsOnASingleLine: Empty
 BreakConstructorInitializers: AfterColon
 BreakInheritanceList: AfterColon
