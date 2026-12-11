@@ -91,57 +91,17 @@ void recursive(const vector<instruction>& inst_vec, size_t inx, int64_t prev_val
 
 vector<pair<int64_t, int64_t>> exec_instruction_with_range(const instruction& inst, pair<int64_t, int64_t> prev_rng) {
     auto [min, max] = prev_rng;
+    // {全部不满足条件} 直接返回
+    // {全部满足} 需要计算
+    // {满足条件的区间，不满足条件的区间}需要计算
     vector<pair<int64_t, int64_t>> next_rng_vec;
-    // bool no_condition_calc = false;
     if (inst.condition) {
         if (inst.condition->target<less<int64_t>>()) {
-            if (min < inst.con_operand && max > inst.con_operand) {
-                next_rng_vec.push_back({min, inst.con_operand - 1});
-                next_rng_vec.push_back({inst.con_operand, max});
-            } else if (max <= inst.con_operand) {
-                next_rng_vec.push_back({min, max == inst.con_operand ? inst.con_operand - 1 : max});
-            } else {
-                // no_condition_calc = true;
-                next_rng_vec.push_back(prev_rng);
-                return next_rng_vec;
-            }
-
-        } else if (inst.condition->target<greater<int64_t>>()) {
-            if (min < inst.con_operand && max > inst.con_operand) {
-                next_rng_vec.push_back({inst.con_operand + 1, max});
-                next_rng_vec.push_back({min, inst.con_operand});
-            } else if (min >= inst.con_operand) {
-                next_rng_vec.push_back({min == inst.con_operand ? inst.con_operand + 1 : min, max});
-            } else {
-                // no_condition_calc = true;
-                next_rng_vec.push_back(prev_rng);
-                return next_rng_vec;
-            }
-        }
-    } else {
-        next_rng_vec.push_back(prev_rng);
-    }
-    if (!next_rng_vec.empty()) {
-        if (inst.minus_reg) {
-            next_rng_vec[0] = {inst.operand - next_rng_vec[0].second, inst.operand - next_rng_vec[0].first};
-        } else {
-            next_rng_vec[0] = {inst.operand + next_rng_vec[0].first, inst.operand + next_rng_vec[0].second};
-        }
-    }
-    return next_rng_vec;
-}
-
-vector<pair<double, double>> exec_instruction_with_range_double(const instruction& inst, pair<double, double> prev_rng) {
-    auto [min, max] = prev_rng;
-    vector<pair<double, double>> next_rng_vec;
-    // bool no_condition_calc = false;
-    if (inst.condition) {
-        if (inst.condition->target<less<int64_t>>()) {
-            if (min >= inst.con_operand) {
+            if (min >= inst.con_operand) {    // 全部不满足条件，（min>co),(min=co,min<max),(min=co=max)
                 return {prev_rng};
             } else if (max < inst.con_operand) {
                 next_rng_vec.push_back(prev_rng);
-            } else if (min < inst.con_operand && max >= inst.con_operand) {
+            } else if (min < inst.con_operand && max >= inst.con_operand) {    // 部分满足
                 next_rng_vec.push_back({min, inst.con_operand - 1});
                 next_rng_vec.push_back({inst.con_operand, max});
             }
@@ -180,24 +140,19 @@ void part2() {
     // recursive(inst_vec, 0, 2026, count);
     // std::println("{}", count);
 
-    int64_t max  = 9223371036854775807;     //  numeric_limits<int64_t>::max(); 9223372036854775807
-    int64_t min  = -9223371036854775808;    //  numeric_limits<int64_t>::min();-9223372036854775808
-    double maxxx = numeric_limits<double>::max();
-    // map<pair<int64_t, int64_t>, int64_t> rng{{{min, max}, 1}};
-    map<pair<double, double>, int64_t> rng{
-        {{static_cast<double>(numeric_limits<int64_t>::min()) - 100000.00, static_cast<double>(numeric_limits<int64_t>::max()) + 100000.00},
-         1}};
+    int64_t max = 223372036854775807;     //  numeric_limits<int64_t>::max(); 9223372036854775807 当作无穷大
+    int64_t min = -223372036854775808;    //  numeric_limits<int64_t>::min();-9223372036854775808 当作无穷小
+    map<pair<int64_t, int64_t>, int64_t> rng{{{min, max}, 1}};
+
     for (const auto& inst : inst_vec) {
-        // map<pair<int64_t, int64_t>, int64_t> tmp;
-        map<pair<double, double>, int64_t> tmp;
+        map<pair<int64_t, int64_t>, int64_t> tmp;
         for (auto p : rng | views::keys) {
-            for (auto nextp : exec_instruction_with_range_double(inst, p)) {
+            for (auto nextp : exec_instruction_with_range(inst, p)) {
                 tmp[nextp] += rng[p];
             }
-            // tmp.insert_range(exec_instruction_with_range(inst, p));
         }
         rng = std::move(tmp);
-        println("{}", rng);
+        // println("{}", rng);
     }
 
     println("{}", rng[{2026, 2026}]);
