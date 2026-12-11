@@ -1,4 +1,3 @@
-#include <z3++.h>
 import std;
 using namespace std;
 
@@ -74,26 +73,33 @@ vector<int64_t> calc_possible_accs(const instruction& inst, int64_t acc) {
     return poss;
 }
 
+void recursive(const vector<instruction>& inst_vec, size_t inx, int64_t prev_value, int64_t& count) {
+    auto possible_vec = calc_possible_accs(inst_vec[inx], prev_value);
+    if (inx == inst_vec.size() - 1) {
+        count += possible_vec.size();
+        println("{}", count);
+        return;
+    } else {
+        if (possible_vec.empty()) {
+            return;
+        }
+        for (auto val : possible_vec) {
+            recursive(inst_vec, inx + 1, val, count);
+        }
+    }
+}
+
 void part2() {
-    ifstream input{"input/test"};
+    ifstream input{"input/11"};
     int64_t acc = 2026;
     vector<instruction> inst_vec;
     for (string line; getline(input, line);) {
         inst_vec.push_back(parse_inst(line));
     }
-
-    vector<int64_t> possible_val{2026};
-    for (const auto& inst : inst_vec | views::reverse) {
-        vector<int64_t> tmp_val;
-        for (auto val : possible_val) {
-            tmp_val.append_range(calc_possible_accs(inst, val));
-        }
-        println("{}", tmp_val.size());
-
-        possible_val = tmp_val;
-    }
-    sort(possible_val.begin(), possible_val.end());
-    println("{}", possible_val);
+    reverse(inst_vec.begin(), inst_vec.end());
+    int64_t count = 0;
+    recursive(inst_vec, 0, 2026, count);
+    std::println("{}", count);
 }
 
 int main() {
