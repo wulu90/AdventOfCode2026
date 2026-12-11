@@ -1,8 +1,6 @@
 #include <z3++.h>
 import std;
 using namespace std;
-using namespace views;
-using namespace ranges;
 
 struct instruction {
     bool neg_reg;
@@ -16,7 +14,7 @@ instruction parse_inst(const string& line) {
     // acc = -87136674121796 - acc if acc < -43695005596159
 
     instruction inst;
-    auto spv          = line | split(' ') | to<vector<string>>();
+    auto spv          = line | views::split(' ') | ranges::to<vector<string>>();
     inst.neg_reg      = spv[3] == "-" ? true : false;
     auto& operand_str = inst.neg_reg ? spv[2] : spv[4];
     from_chars(operand_str.data(), operand_str.data() + operand_str.length(), inst.operand);
@@ -39,17 +37,24 @@ void exec_instruction(const instruction& inst, int64_t& acc) {
     }
 }
 
+void exec_all(const vector<instruction>& inst_vec, int64_t& acc) {
+    for (const auto& inst : inst_vec) {
+        exec_instruction(inst, acc);
+    }
+}
+
 void part1() {
     ifstream input{"input/11"};
     int64_t acc = 2026;
+    vector<instruction> inst_vec;
     for (string line; getline(input, line);) {
-        auto inst = parse_inst(line);
-        exec_instruction(inst, acc);
+        inst_vec.push_back(parse_inst(line));
     }
+    exec_all(inst_vec, acc);
     println("{}", acc);
 }
 
-int main(){
+int main() {
     part1();
     return 0;
 }
